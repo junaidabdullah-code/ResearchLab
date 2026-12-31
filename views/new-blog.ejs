@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= title || 'Write a Blog' %></title>
+
+    <style>
+        :root {
+            --bg: #fff;
+            --surface: #fff;
+            --surface-2: #f0fdfa;
+            --border: #cdeae6;
+            --text: #0b2b29;
+            --muted: #5b7d7a;
+            --accent: #0d9488;
+            --accent-hover: #0f766e;
+            --danger: #dc2626;
+            --radius: 4px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "ResearchLab", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        .page {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 32px 20px 80px;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+        }
+
+        .page-header h1 {
+            font-size: 1.6rem;
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .back-link {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        .back-link:hover { color: var(--text); }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        input[type="text"],
+        input[type="file"],
+        textarea,
+        select {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.95rem;
+            padding: 12px 14px;
+            outline: none;
+            transition: border-color 0.15s;
+            width: 100%;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus,
+        select:focus {
+            border-color: var(--accent);
+        }
+
+        textarea {
+            min-height: 280px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .hint {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin: 0;
+        }
+
+        /* Cover image upload area */
+        .upload-area {
+            position: relative;
+            border: 2px dashed var(--border);
+            border-radius: 4px;
+            background: var(--surface);
+            padding: 28px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .upload-area:hover {
+            border-color: var(--accent);
+            background: var(--surface-2);
+        }
+
+        .upload-area input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .upload-area .icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+            color: var(--muted);
+        }
+
+        .upload-area .label {
+            font-size: 0.95rem;
+            color: var(--text);
+        }
+
+        .upload-area .sub {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .preview {
+            display: none;
+            margin-top: 16px;
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        .preview img {
+            display: block;
+            width: 100%;
+            max-height: 320px;
+            object-fit: cover;
+        }
+
+        .preview-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            font-size: 0.85rem;
+            color: var(--muted);
+            background: var(--surface-2);
+        }
+
+        .preview-bar button {
+            background: none;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            font-size: 0.85rem;
+            padding: 0;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        @media (max-width: 600px) {
+            .row { grid-template-columns: 1fr; }
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 8px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn {
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 500;
+            padding: 11px 22px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .btn:hover { background: var(--surface-2); }
+
+        .btn-primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+        }
+
+        .btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .error {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #b91c1c;
+            padding: 12px 14px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            display: none;
+        }
+        .error.show { display: block; }
+
+        /* Tag chips */
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 4px 10px 4px 12px;
+            font-size: 0.82rem;
+        }
+        .tag button {
+            background: none;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 1rem;
+            line-height: 1;
+            padding: 0;
+        }
+        .tag button:hover { color: var(--danger); }
+        .topbar { display: flex; justify-content: space-between; align-items: center; padding: 16px 28px; border-bottom: 1px solid var(--border); }
+        .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.2rem; color: var(--text); text-decoration: none; }
+        .brand span span { color: var(--accent); }
+    .md img { max-width: 100%; height: auto; }
+.md table { display: block; overflow-x: auto; border-collapse: collapse; }
+.md th, .md td { border: 1px solid #cdeae6; padding: 6px 10px; }
+.md pre { overflow-x: auto; padding: 12px; background: #f0fdfa; }
+.md blockquote { border-left: 3px solid #0d9488; margin-left: 0; padding-left: 14px; }
+.md a { color: #0f766e; text-decoration: underline; }
+i[class*="fa-"] { margin-right: 4px; }
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="/" aria-label="ResearchLab home">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="16 16 128 128" width="22" height="22" role="img"
+                aria-label="ResearchLab">
+                <title>ResearchLab</title>
+                <defs>
+                    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#14b8a6" />
+                        <stop offset="1" stop-color="#0f766e" />
+                    </linearGradient>
+                </defs>
+                <rect x="16" y="16" width="128" height="128" rx="32" fill="url(#teal)" />
+                <path d="M68 44 V70 L47 107 Q41 120 55 120 H105 Q119 120 113 107 L92 70 V44" fill="none" stroke="#fff"
+                    stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M60 44 H100" stroke="#fff" stroke-width="8" stroke-linecap="round" />
+                <path d="M61 95 Q70 89 80 95 T99 95 L107 109 Q109 112 105 112 H55 Q51 112 53 109 Z" fill="#99f6e4" />
+                <circle cx="76" cy="80" r="4" fill="#99f6e4" />
+                <circle cx="84" cy="66" r="3" fill="#99f6e4" />
+            </svg>
+            <span>Research<span >Lab</span></span>
+        </a>
+    </header>
+    <div class="page">
+        <div class="page-header">
+            <h1><%= title || 'Write a Blog' %></h1>
+            <a href="/dashboard" class="back-link"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to dashboard</a>
+        </div>
+
+        <div id="errorBox" class="error"></div>
+
+        <form
+            id="blogForm"
+            action="<%= post ? '/blog/' + post.id + '/edit' : '/blog/create' %>"
+            method="POST"
+            
+            novalidate
+        >
+            <!-- Title -->
+            <div class="field">
+                <label for="title">Title</label>
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    placeholder="Give your post a title..."
+                    maxlength="120"
+                    value="<%= post ? post.title : '' %>"
+                    required
+                />
+            </div>
+
+            <!-- Excerpt + category -->
+            <div class="row">
+                <div class="field">
+                    <label for="category">Category</label>
+                    <select id="category" name="category">
+                        <option value="">Select a category…</option>
+                        <option value="tech">Technology</option>
+                        <option value="science">Science</option>
+                        <option value="research">Research</option>
+                        <option value="tutorial">Tutorial</option>
+                        <option value="news">News</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="tagsInput">Tags</label>
+                    <input
+                        type="text"
+                        id="tagsInput"
+                        placeholder="Type a tag and press Enter"
+                    />
+                    <div class="tags" id="tagList"></div>
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div class="field">
+                <label for="content">Content</label>
+                <textarea
+                    id="content"
+                    name="content"
+                    placeholder="Write your post... (Markdown supported)"
+                    required
+                ><%= post ? post.content : '' %></textarea>
+                <p class="hint">Full Markdown: headings, [links](https://…), ![images](https://…), tables, lists, code, quotes.</p>
+                <button type="button" class="btn" id="previewBtn"><i class="fa-solid fa-eye" aria-hidden="true"></i> Preview</button>
+                <div class="md" id="mdPreview"></div>
+            </div>
+
+            <!-- Actions -->
+            <div class="actions">
+                <button type="button" class="btn" id="draftBtn"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save as draft</button>
+                <button type="submit" class="btn btn-primary" id="publishBtn"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Publish</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // ─── Tag chips ──────────────────────────────────────────────────────
+        const tagsInput = document.getElementById('tagsInput');
+        const tagList = document.getElementById('tagList');
+        const tags = new Set();
+
+        function renderTags() {
+            tagList.innerHTML = '';
+            tags.forEach(tag => {
+                const el = document.createElement('span');
+                el.className = 'tag';
+                el.innerHTML = `#${tag} <button type="button" aria-label="Remove tag">×</button>`;
+                el.querySelector('button').addEventListener('click', () => {
+                    tags.delete(tag);
+                    renderTags();
+                });
+                tagList.appendChild(el);
+            });
+        }
+
+        tagsInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ',') {
+                e.preventDefault();
+                const value = tagsInput.value.trim().replace(/^#/, '').toLowerCase();
+                if (value && !tags.has(value)) {
+                    tags.add(value);
+                    renderTags();
+                }
+                tagsInput.value = '';
+            } else if (e.key === 'Backspace' && tagsInput.value === '' && tags.size) {
+                const last = Array.from(tags).pop();
+                tags.delete(last);
+                renderTags();
+            }
+        });
+
+        // ─── Error helpers ──────────────────────────────────────────────────
+        const errorBox = document.getElementById('errorBox');
+
+        function showError(msg) {
+            errorBox.textContent = msg;
+            errorBox.classList.add('show');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function hideError() {
+            errorBox.classList.remove('show');
+        }
+
+        // ─── Form submit ────────────────────────────────────────────────────
+        const form = document.getElementById('blogForm');
+        const publishBtn = document.getElementById('publishBtn');
+        const draftBtn = document.getElementById('draftBtn');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideError();
+
+            const title = document.getElementById('title').value.trim();
+            const content = document.getElementById('content').value.trim();
+
+            if (!title) return showError('Please add a title.');
+            if (title.length < 3) return showError('Title must be at least 3 characters.');
+            if (!content) return showError('Please write some content.');
+
+            const formData = new FormData(form);
+            formData.set('tags', JSON.stringify(Array.from(tags)));
+            formData.set('status', 'published');
+
+            publishBtn.disabled = true;
+            publishBtn.textContent = 'Publishing…';
+
+            try {
+                const res = await fetch(form.getAttribute('action'), {
+                    method: 'POST',
+                    body: new URLSearchParams(formData),
+                });
+                const data = await res.json();
+
+                if (!res.ok || !data.success) {
+                    throw new Error(data.error || 'Failed to publish');
+                }
+                window.location.href = data.redirect || `/blog/${data.id}`;
+            } catch (err) {
+                showError(err.message);
+                publishBtn.disabled = false;
+                publishBtn.innerHTML = '<i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Publish';
+            }
+        });
+
+        // Save as draft — same request, status=draft
+        draftBtn.addEventListener('click', async () => {
+            hideError();
+            const title = document.getElementById('title').value.trim();
+            if (!title) return showError('Please add a title before saving a draft.');
+
+            const formData = new FormData(form);
+            formData.set('tags', JSON.stringify(Array.from(tags)));
+            formData.set('status', 'draft');
+
+            draftBtn.disabled = true;
+            draftBtn.textContent = 'Saving…';
+
+            try {
+                const res = await fetch(form.getAttribute('action'), {
+                    method: 'POST',
+                    body: new URLSearchParams(formData),
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) throw new Error(data.error || 'Failed to save');
+                window.location.href = '/dashboard';
+            } catch (err) {
+                showError(err.message);
+                draftBtn.disabled = false;
+                draftBtn.innerHTML = '<i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save as draft';
+            }
+        });
+    
+        const saved = <%- JSON.stringify(post ? { category: post.category, tags: post.tags } : null).replace(/</g, '\\u003c') %>;
+        if (saved) {
+            document.getElementById('category').value = saved.category;
+            saved.tags.forEach(t => tags.add(t));
+            renderTags();
+        }
+    </script>
+<script>
+        document.getElementById('previewBtn').onclick = async () => {
+            const res = await fetch('/blog/preview', { method: 'POST', body: new URLSearchParams({ content: document.getElementById('content').value }) });
+            if (res.ok) document.getElementById('mdPreview').innerHTML = (await res.json()).html;
+        };
+    </script>
+</body>
+</html>

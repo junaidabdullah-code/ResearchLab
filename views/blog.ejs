@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Open Research Datasets: A 2025 Cross-Domain Index — ResearchLab</title>
+    <style>
+        :root {
+            --teal-950: #042f2e;
+            --teal-900: #134e4a;
+            --teal-800: #115e59;
+            --teal-700: #0f766e;
+            --teal-600: #0d9488;
+            --teal-500: #14b8a6;
+            --teal-100: #ccfbf1;
+            --teal-50: #f0fdfa;
+            --ink: #0b2b29;
+            --muted: #5b7d7a;
+            --line: #cdeae6;
+            --white: #fff;
+            --off: #5c667a;
+            --font: "ResearchLab";
+            --mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Roboto Mono", Consolas, monospace;
+
+            --border: 1.6px;
+            --shadow-soft: 0 1px 6px rgba(13, 148, 136, 0.10);
+            --shadow-focus: 0 2px 10px rgba(13, 148, 136, 0.20);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+        }
+
+        body {
+            font-family: var(--font) !important;
+            color: var(--ink);
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            color: var(--teal-700);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .site-header {
+            background: #ffffff;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .header-row {
+            display: flex;
+            align-items: center;
+            gap: clamp(10px, 2vw, 22px);
+            padding: clamp(10px, 2vw, 16px) clamp(14px, 4vw, 28px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: clamp(6px, 1vw, 9px);
+            font-size: clamp(1rem, 2.2vw, 1.25rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--ink);
+            white-space: nowrap;
+        }
+
+        .brand:hover {
+            text-decoration: none;
+        }
+
+        .brand .accent {
+            color: var(--teal-600);
+        }
+
+        .brand .mark {
+            width: clamp(14px, 2vw, 18px);
+            height: clamp(14px, 2vw, 18px);
+            border: 2px solid var(--teal-600);
+            display: inline-block;
+            position: relative;
+            flex: none;
+        }
+
+        .brand .mark::after {
+            content: "";
+            position: absolute;
+            inset: clamp(3px, 0.8vw, 4px);
+            background: var(--teal-500);
+        }
+
+        .search-form {
+            flex: 1 1 clamp(200px, 36vw, 560px);
+            display: flex;
+            align-items: center;
+            gap: clamp(8px, 1.6vw, 12px);
+            min-width: 0;
+        }
+
+        .search-field {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: clamp(8px, 1.6vw, 12px);
+            width: 100%;
+            min-width: 0;
+            padding: 0 clamp(12px, 2.4vw, 16px);
+            background: #ffffff;
+            border: 2px solid var(--line);
+            box-shadow: var(--shadow-soft);
+            transition: border-color .16s ease, box-shadow .16s ease;
+            border-radius: 4px;
+        }
+
+        .search-field:focus-within {
+            border-color: var(--teal-600);
+            box-shadow: var(--shadow-focus);
+        }
+
+        .search-field .icon {
+            flex: none;
+            width: clamp(15px, 2.2vw, 18px);
+            height: clamp(15px, 2.2vw, 18px);
+            stroke: var(--teal-700);
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .search-field input {
+            flex: 1;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: clamp(13.5px, 1.9vw, 15.5px);
+            color: var(--ink);
+            padding: clamp(9px, 1.6vw, 12px) 0;
+            min-width: 0;
+        }
+
+        .search-field input::placeholder {
+            color: var(--off);
+        }
+
+        .clear-btn {
+            flex: none;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-size: clamp(15px, 2.2vw, 18px);
+            line-height: 1;
+            cursor: pointer;
+            padding: clamp(3px, 0.8vw, 4px) clamp(1px, 0.4vw, 2px);
+            display: none;
+        }
+
+        .clear-btn:hover {
+            color: var(--teal-700);
+        }
+
+        .clear-btn.visible {
+            display: block;
+        }
+
+        .btn-outline {
+            font-family: inherit;
+            font-size: clamp(12px, 1.5vw, 13px);
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            padding: clamp(6px, 1.2vw, 8px) clamp(12px, 2.2vw, 18px);
+            color: var(--teal-700);
+            background: transparent;
+            border: var(--border) solid var(--teal-600);
+            cursor: pointer;
+            transition: background-color .16s ease, color .16s ease, border-color .16s ease;
+            white-space: nowrap;
+            border-radius: 4px;
+        }
+
+        .btn-outline:hover {
+            background: var(--teal-600);
+            border-color: var(--teal-700);
+            color: var(--white);
+        }
+
+        .btn-outline:active {
+            background: var(--teal-100);
+            border-color: var(--teal-900);
+            color: var(--off);
+        }
+
+        .btn-outline:focus-visible {
+            outline: 2px solid var(--teal-500);
+            outline-offset: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: clamp(8px, 1.6vw, 12px);
+            margin-left: auto;
+            flex-wrap: wrap;
+        }
+
+        .post-wrap {
+            flex: 1;
+            width: clamp(300px, 94vw, 1120px);
+            margin: 0 auto;
+            padding: clamp(18px, 3.4vw, 32px) clamp(14px, 3vw, 24px) clamp(36px, 7vh, 64px);
+        }
+
+        .post-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) clamp(190px, 22vw, 260px);
+            gap: clamp(20px, 4vw, 52px);
+            align-items: start;
+        }
+
+        .crumbs {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: clamp(6px, 1.2vw, 9px);
+            margin-bottom: clamp(12px, 2.2vw, 18px);
+            font-size: clamp(11.5px, 1.4vw, 12.5px);
+            color: var(--muted);
+        }
+
+        .crumbs a {
+            color: var(--muted);
+        }
+
+        .crumbs a:hover {
+            color: var(--teal-700);
+        }
+
+        .crumbs .sep {
+            color: var(--line);
+        }
+
+        .post-title {
+            margin: 0 0 clamp(10px, 1.8vw, 14px);
+            font-size: clamp(1.7rem, 4.6vw, 2.6rem);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.12;
+            color: var(--ink);
+        }
+
+        .post-lede {
+            margin: 0 0 clamp(16px, 3vw, 24px);
+            font-size: clamp(14px, 1.9vw, 16.5px);
+            line-height: 1.65;
+            color: var(--off);
+            max-width: clamp(46ch, 68ch, 70ch);
+        }
+
+        .post-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: clamp(8px, 1.6vw, 12px);
+            padding-bottom: clamp(14px, 2.6vw, 20px);
+            margin-bottom: clamp(18px, 3.4vw, 28px);
+            border-bottom: 1px solid var(--line);
+            font-size: clamp(12px, 1.5vw, 13px);
+            color: var(--muted);
+        }
+
+        .avatar {
+            flex: none;
+            width: clamp(28px, 4vw, 34px);
+            height: clamp(28px, 4vw, 34px);
+            border-radius: 50%;
+            background: var(--teal-100);
+            border: 1.5px solid var(--teal-600);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(11px, 1.4vw, 12.5px);
+            font-weight: 700;
+            color: var(--teal-800);
+            letter-spacing: 0.02em;
+        }
+
+        .author {
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        .meta-dot {
+            color: var(--line);
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: clamp(6px, 1.2vw, 9px);
+            margin-bottom: clamp(18px, 3.2vw, 26px);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: clamp(2px, 0.5vw, 3px) clamp(8px, 1.4vw, 10px);
+            font-size: clamp(10.5px, 1.3vw, 11.5px);
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            color: var(--teal-700);
+            background: var(--teal-50);
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+
+        .md {
+            font-size: clamp(14.5px, 1.85vw, 16px);
+            line-height: 1.75;
+            color: var(--off);
+            max-width: clamp(46ch, 68ch, 70ch);
+        }
+
+        .md>*+* {
+            margin-top: clamp(14px, 2.4vw, 20px);
+        }
+
+        .md>*:first-child {
+            margin-top: 0;
+        }
+
+        .md>*:last-child {
+            margin-bottom: 0;
+        }
+
+        .md p {
+            margin: 0;
+        }
+
+        .md h2 {
+            margin: clamp(28px, 5vw, 42px) 0 0;
+            font-size: clamp(1.25rem, 2.6vw, 1.6rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.25;
+            color: var(--ink);
+            scroll-margin-top: clamp(16px, 3vw, 24px);
+        }
+
+        .md h3 {
+            margin: clamp(20px, 3.6vw, 30px) 0 0;
+            font-size: clamp(1.05rem, 2.1vw, 1.25rem);
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            line-height: 1.3;
+            color: var(--ink);
+            scroll-margin-top: clamp(16px, 3vw, 24px);
+        }
+
+        .md h2+*,
+        .md h3+* {
+            margin-top: clamp(8px, 1.4vw, 12px);
+        }
+
+        .md a {
+            color: var(--teal-700);
+            text-decoration: underline;
+            text-decoration-color: var(--teal-100);
+            text-decoration-thickness: 2px;
+            text-underline-offset: 2px;
+        }
+
+        .md a:hover {
+            text-decoration-color: var(--teal-600);
+        }
+
+        .md strong {
+            color: var(--ink);
+            font-weight: 700;
+        }
+
+        .md em {
+            font-style: italic;
+        }
+
+        .md ul,
+        .md ol {
+            margin: 0;
+            padding-left: clamp(18px, 3vw, 24px);
+            display: grid;
+            gap: clamp(6px, 1.2vw, 9px);
+        }
+
+        .md ul {
+            list-style: none;
+        }
+
+        .md ul>li {
+            position: relative;
+            padding-left: clamp(4px, 0.9vw, 6px);
+        }
+
+        .md ul>li::before {
+            content: "";
+            position: absolute;
+            left: clamp(-14px, -2.4vw, -16px);
+            top: 0.72em;
+            width: clamp(5px, 0.9vw, 6px);
+            height: clamp(5px, 0.9vw, 6px);
+            background: var(--teal-500);
+            border-radius: 50%;
+        }
+
+        .md ol {
+            list-style: decimal;
+        }
+
+        .md ol>li::marker {
+            color: var(--teal-600);
+            font-weight: 700;
+        }
+
+        .md li>ul,
+        .md li>ol {
+            margin-top: clamp(6px, 1.2vw, 9px);
+        }
+
+        .md blockquote {
+            margin: 0;
+            padding: clamp(12px, 2.2vw, 18px) clamp(14px, 2.6vw, 22px);
+            border-left: clamp(3px, 0.6vw, 4px) solid var(--teal-500);
+            background: var(--teal-50);
+            border-radius: 0 clamp(6px, 1.2vw, 10px) clamp(6px, 1.2vw, 10px) 0;
+            color: var(--teal-900);
+            font-size: clamp(13.5px, 1.7vw, 15px);
+        }
+
+        .md blockquote p {
+            margin: 0;
+        }
+
+        .md blockquote p+p {
+            margin-top: clamp(8px, 1.4vw, 12px);
+        }
+
+        .md blockquote cite {
+            display: block;
+            margin-top: clamp(8px, 1.4vw, 12px);
+            font-size: clamp(11.5px, 1.4vw, 12.5px);
+            font-style: normal;
+            color: var(--muted);
+        }
+
+        .md code {
+            font-family: var(--mono);
+            font-size: 0.9em;
+            color: var(--teal-900);
+            background: var(--teal-50);
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            padding: 0.12em 0.4em;
+        }
+
+        .code-block {
+            margin: 0;
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid var(--teal-800);
+            background: var(--teal-950);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .code-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: clamp(8px, 1.6vw, 12px);
+            padding: clamp(7px, 1.3vw, 10px) clamp(11px, 2vw, 16px);
+            background: var(--teal-900);
+            border-bottom: 1px solid var(--teal-800);
+        }
+
+        .code-lang {
+            font-family: var(--mono);
+            font-size: clamp(11px, 1.4vw, 12px);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--teal-100);
+            opacity: 0.85;
+        }
+
+        .copy-btn {
+            font-family: inherit;
+            font-size: clamp(11px, 1.4vw, 12px);
+            font-weight: 600;
+            color: var(--teal-100);
+            background: transparent;
+            border: 1px solid var(--teal-700);
+            border-radius: 4px;
+            padding: clamp(3px, 0.7vw, 5px) clamp(8px, 1.4vw, 12px);
+            cursor: pointer;
+            transition: background-color .16s ease, color .16s ease, border-color .16s ease;
+            white-space: nowrap;
+        }
+
+        .copy-btn:hover {
+            background: var(--teal-700);
+            border-color: var(--teal-600);
+            color: var(--white);
+        }
+
+        .copy-btn:focus-visible {
+            outline: 2px solid var(--teal-500);
+            outline-offset: 2px;
+        }
+
+        .code-block pre {
+            margin: 0;
+            padding: clamp(12px, 2.2vw, 18px) clamp(12px, 2.2vw, 18px);
+            overflow-x: auto;
+            font-family: var(--mono);
+            font-size: clamp(12px, 1.5vw, 13px);
+            line-height: 1.65;
+            color: var(--teal-100);
+            tab-size: 2;
+        }
+
+        .code-block pre code {
+            background: transparent;
+            border: none;
+            padding: 0;
+            color: inherit;
+            font-size: inherit;
+        }
+
+        .md table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: clamp(12.5px, 1.6vw, 13.5px);
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            overflow: hidden;
+            display: block;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .md thead {
+            background: var(--teal-50);
+        }
+
+        .md th,
+        .md td {
+            text-align: left;
+            padding: clamp(8px, 1.5vw, 11px) clamp(10px, 1.8vw, 14px);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .md th {
+            color: var(--ink);
+            font-weight: 700;
+            font-size: clamp(11.5px, 1.4vw, 12.5px);
+            letter-spacing: 0.02em;
+        }
+
+        .md tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .md tbody tr:hover {
+            background: var(--teal-50);
+        }
+
+        .md td {
+            color: var(--off);
+        }
+
+        .md figure {
+            margin: 0;
+        }
+
+        .md figure .fig-box {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border: 1.5px solid var(--line);
+            border-radius: 4px;
+            background:
+                repeating-linear-gradient(135deg,
+                    var(--teal-50) 0 12px,
+                    #ffffff 12px 24px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--teal-700);
+            font-size: clamp(11.5px, 1.4vw, 12.5px);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .md figcaption {
+            margin-top: clamp(8px, 1.4vw, 12px);
+            font-size: clamp(11.5px, 1.4vw, 12.5px);
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .md hr {
+            border: none;
+            border-top: 1px solid var(--line);
+            margin: clamp(24px, 4.4vw, 36px) 0;
+        }
+
+        .callout {
+            display: grid;
+            gap: clamp(4px, 0.9vw, 6px);
+            padding: clamp(12px, 2.2vw, 18px) clamp(14px, 2.6vw, 20px);
+            background: var(--teal-50);
+            border: 1.5px solid var(--line);
+            border-left: clamp(3px, 0.6vw, 4px) solid var(--teal-600);
+            border-radius: 4px;
+        }
+
+        .callout-title {
+            font-size: clamp(12.5px, 1.6vw, 13.5px);
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            color: var(--teal-800);
+        }
+
+        .callout p {
+            margin: 0;
+            font-size: clamp(13px, 1.7vw, 14.5px);
+            color: var(--off);
+        }
+
+        .post-foot {
+            margin-top: clamp(28px, 5vw, 44px);
+            padding-top: clamp(18px, 3.2vw, 26px);
+            border-top: 1px solid var(--line);
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: clamp(12px, 2.4vw, 20px);
+        }
+
+        .post-nav {
+            display: grid;
+            gap: clamp(4px, 0.9vw, 6px);
+            padding: clamp(12px, 2.2vw, 16px) clamp(14px, 2.4vw, 18px);
+            border: 1.5px solid var(--line);
+            border-radius: 4px;
+            transition: border-color .16s ease, background-color .16s ease;
+        }
+
+        .post-nav:hover {
+            border-color: var(--teal-600);
+            background: var(--teal-50);
+            text-decoration: none;
+        }
+
+        .post-nav-label {
+            font-size: clamp(10.5px, 1.3vw, 11.5px);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .post-nav-title {
+            font-size: clamp(13px, 1.7vw, 14.5px);
+            font-weight: 600;
+            color: var(--teal-700);
+            line-height: 1.35;
+        }
+
+        .post-nav.next {
+            text-align: right;
+        }
+
+        .toc {
+            position: sticky;
+            top: clamp(16px, 3vw, 24px);
+            border: 1.5px solid var(--line);
+            border-radius: 4px;
+            padding: clamp(14px, 2.4vw, 20px);
+            background: #ffffff;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .toc-title {
+            margin: 0 0 clamp(8px, 1.6vw, 12px);
+            font-size: clamp(11px, 1.3vw, 12px);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .toc-list {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            display: grid;
+            gap: clamp(5px, 1vw, 8px);
+        }
+
+        .toc-list a {
+            display: block;
+            padding-left: clamp(8px, 1.4vw, 11px);
+            border-left: 2px solid var(--line);
+            font-size: clamp(12px, 1.5vw, 13px);
+            line-height: 1.4;
+            color: var(--muted);
+            transition: color .16s ease, border-color .16s ease;
+        }
+
+        .toc-list a:hover {
+            color: var(--teal-700);
+            border-left-color: var(--teal-500);
+            text-decoration: none;
+        }
+
+        .toc-list a.active {
+            color: var(--teal-700);
+            font-weight: 600;
+            border-left-color: var(--teal-600);
+        }
+
+        .toc-list .lvl-3 a {
+            padding-left: clamp(16px, 2.6vw, 22px);
+        }
+
+        footer {
+            background: var(--teal-50);
+            border-top: 1px solid var(--line);
+            padding: clamp(11px, 2.2vw, 16px) clamp(16px, 4vw, 26px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: clamp(10px, 2vw, 16px);
+            flex-wrap: wrap;
+            font-size: clamp(12px, 1.5vw, 13px);
+            color: var(--muted);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: clamp(14px, 3vw, 22px);
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--muted);
+        }
+
+        .footer-links a:hover {
+            color: var(--teal-700);
+        }
+
+        @media (max-width: 860px) {
+            .post-grid {
+                grid-template-columns: minmax(0, 1fr);
+                gap: clamp(20px, 4vw, 32px);
+            }
+
+            .toc {
+                position: static;
+                order: -1;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .search-form {
+                order: 3;
+                flex-basis: 100%;
+            }
+
+            .header-actions {
+                margin-left: auto;
+            }
+
+            .post-foot {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .post-nav.next {
+                text-align: left;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .post-wrap {
+                padding-bottom: clamp(28px, 8vh, 48px);
+            }
+
+            footer {
+                justify-content: center;
+                text-align: center;
+            }
+
+            .footer-links {
+                justify-content: center;
+            }
+        }
+    .md img { max-width: 100%; height: auto; }
+.md table { display: block; overflow-x: auto; border-collapse: collapse; }
+.md th, .md td { border: 1px solid #cdeae6; padding: 6px 10px; }
+.md pre { overflow-x: auto; padding: 12px; background: #f0fdfa; }
+.md blockquote { border-left: 3px solid #0d9488; margin-left: 0; padding-left: 14px; }
+.md a { color: #0f766e; text-decoration: underline; }
+i[class*="fa-"] { margin-right: 4px; }
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body>
+
+    <header class="site-header">
+        <div class="header-row">
+            <a class="brand" href="/" aria-label="ResearchLab home">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="16 16 128 128" width="22" height="22" role="img"
+                    aria-label="ResearchLab">
+                    <title>ResearchLab</title>
+                    <defs>
+                        <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#14b8a6" />
+                            <stop offset="1" stop-color="#0f766e" />
+                        </linearGradient>
+                    </defs>
+                    <rect x="16" y="16" width="128" height="128" rx="32" fill="url(#teal)" />
+                    <path d="M68 44 V70 L47 107 Q41 120 55 120 H105 Q119 120 113 107 L92 70 V44" fill="none"
+                        stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M60 44 H100" stroke="#fff" stroke-width="8" stroke-linecap="round" />
+                    <path d="M61 95 Q70 89 80 95 T99 95 L107 109 Q109 112 105 112 H55 Q51 112 53 109 Z"
+                        fill="#99f6e4" />
+                    <circle cx="76" cy="80" r="4" fill="#99f6e4" />
+                    <circle cx="84" cy="66" r="3" fill="#99f6e4" />
+                </svg>
+                <span>Research<span class="accent">Lab</span></span>
+            </a>
+
+            <form class="search-form" id="siteSearch" action="/results" role="search" autocomplete="off">
+                <div class="search-field">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+                    </svg>
+                    <input type="text" id="q" name="q" placeholder="Search papers, datasets, researchers…"
+                        aria-label="Search ResearchLab" />
+                    <button type="button" class="clear-btn" id="clearBtn" aria-label="Clear search"
+                        title="Clear"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                </div>
+                <button type="submit" class="btn-outline"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Search</button>
+            </form>
+            <a href="/dashboard">
+                <span class="avatar-lg">
+                    <%= user ? user.charAt(0) : 'Log in' %>
+                </span>
+            </a>
+        </div>
+    </header>
+
+    <main class="post-wrap"><div class="post-grid"><article class="post">
+  <header class="post-head"><h1 class="post-title"><%= post.title %></h1>
+    <div class="post-meta"><span class="author"><%= post.author ? post.author.name : 'Unknown' %></span><span>·</span><i class="fa-solid fa-calendar" aria-hidden="true"></i> <time><%= post.createdAt.toDateString().slice(4) %></time><span>·</span><span><%= Math.max(1, Math.ceil(post.content.split(/\s+/).length / 200)) %> min read</span></div>
+    <div class="tags"><% post.tags.forEach(t => { %><span class="badge"><%= t %></span><% }) %></div></header>
+  <div class="md"><%- html %></div>
+</article></div></main>
+
+    <footer>
+        <span>© 2025 ResearchLab — Knowledge in the open</span>
+        <nav class="footer-links" aria-label="Footer">
+            <a href="/privacy"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Privacy</a>
+            <a href="/terms"><i class="fa-solid fa-file-contract" aria-hidden="true"></i> Terms</a>
+            <a href="#"><i class="fa-solid fa-database" aria-hidden="true"></i> Open Data</a>
+            <a href="#"><i class="fa-solid fa-envelope" aria-hidden="true"></i> Contact</a>
+        </nav>
+    </footer>
+</body>
+
+</html>

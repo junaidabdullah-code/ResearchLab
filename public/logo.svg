@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 16 128 128" width="512" height="512" role="img" aria-label="ResearchLab">
+  <title>ResearchLab</title>
+  <defs>
+    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14b8a6"/>
+      <stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="128" height="128" rx="32" fill="url(#teal)"/>
+  <path d="M68 44 V70 L47 107 Q41 120 55 120 H105 Q119 120 113 107 L92 70 V44" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M60 44 H100" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+  <path d="M61 95 Q70 89 80 95 T99 95 L107 109 Q109 112 105 112 H55 Q51 112 53 109 Z" fill="#99f6e4"/>
+  <circle cx="76" cy="80" r="4" fill="#99f6e4"/>
+  <circle cx="84" cy="66" r="3" fill="#99f6e4"/>
+</svg>

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ResearchLab | <%= title %>
+    </title>
+    <style>
+        :root {
+            --teal-950: #042f2e;
+            --teal-900: #134e4a;
+            --teal-800: #115e59;
+            --teal-700: #0f766e;
+            --teal-600: #0d9488;
+            --teal-500: #14b8a6;
+            --teal-100: #ccfbf1;
+            --teal-50: #f0fdfa;
+            --ink: #0b2b29;
+            --muted: #5b7d7a;
+            --line: #cdeae6;
+            --white: #fff;
+            --off: #5c667a;
+            --font: "ResearchLab";
+
+            --border: 1.6px;
+            --shadow-soft: 0 1px 6px rgba(13, 148, 136, 0.10);
+            --shadow-focus: 0 2px 10px rgba(13, 148, 136, 0.20);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+        }
+
+        body {
+            font-family: var(--font) !important;
+            color: var(--ink);
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            color: var(--teal-700);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: clamp(12px, 2.6vw, 18px) clamp(16px, 4vw, 26px);
+            gap: clamp(10px, 2vw, 16px);
+            flex-wrap: wrap;
+        }
+
+        .brand-mini {
+            display: flex;
+            align-items: center;
+            gap: clamp(6px, 1.2vw, 9px);
+            font-size: clamp(12px, 1.6vw, 14px);
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--teal-800);
+        }
+
+        .brand-mini .mark {
+            width: clamp(14px, 2vw, 18px);
+            height: clamp(14px, 2vw, 18px);
+            border: 2px solid var(--teal-600);
+            display: inline-block;
+            position: relative;
+        }
+
+        .brand-mini .mark::after {
+            content: "";
+            position: absolute;
+            inset: clamp(3px, 0.8vw, 4px);
+            background: var(--teal-500);
+        }
+
+        .topnav {
+            display: flex;
+            align-items: center;
+            gap: clamp(14px, 3vw, 22px);
+            font-size: clamp(13px, 1.6vw, 14px);
+            flex-wrap: wrap;
+        }
+
+        .topnav a {
+            color: var(--teal-800);
+            font-weight: 500;
+        }
+
+        .topnav a:hover {
+            color: var(--teal-600);
+        }
+
+        .btn-outline {
+            font-family: inherit;
+            font-size: clamp(13px, 1.6vw, 14px);
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            padding: clamp(8px, 1.6vw, 10px) clamp(16px, 3vw, 22px);
+            color: var(--teal-700);
+            background: transparent;
+            border: var(--border) solid var(--teal-600);
+            cursor: pointer;
+            transition: background-color .16s ease, color .16s ease, border-color .16s ease;
+            white-space: nowrap;
+            border-radius: 4px;
+        }
+
+        .btn-outline:hover {
+            background: var(--teal-600);
+            border-color: var(--teal-700);
+            color: var(--white);
+        }
+
+        .btn-outline:active {
+            background: var(--teal-100);
+            border-color: var(--teal-900);
+            color: var(--off);
+        }
+
+        .btn-outline:focus-visible {
+            outline: 2px solid var(--teal-500);
+            outline-offset: 2px;
+        }
+
+        .btn-outline--sm {
+            padding: clamp(6px, 1.2vw, 7px) clamp(12px, 2.2vw, 16px);
+            font-size: clamp(12px, 1.5vw, 13px);
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(16px, 3vw, 24px) clamp(14px, 3vw, 20px) clamp(40px, 8vh, 80px);
+            text-align: center;
+        }
+
+        .logo {
+            font-size: clamp(2.5rem, 8vw, 4.25rem);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.05;
+            margin: 0 0 clamp(6px, 1.5vw, 10px);
+        }
+
+        .logo .accent {
+            color: var(--teal-600);
+        }
+
+        .logo .plain {
+            color: var(--ink);
+        }
+
+        .tagline {
+            margin: 0 0 clamp(20px, 4vw, 34px);
+            font-size: clamp(0.7rem, 1.4vw, 0.8rem);
+            letter-spacing: 0.06em;
+            color: var(--off);
+            text-transform: uppercase;
+        }
+
+        .search-form {
+            width: clamp(280px, 92vw, 600px);
+        }
+
+        .search-field {
+            display: flex;
+            align-items: center;
+            gap: clamp(8px, 1.6vw, 12px);
+            width: 100%;
+            padding: 0 clamp(12px, 2.4vw, 16px);
+            background: #ffffff;
+            border: 2px solid var(--line);
+            box-shadow: var(--shadow-soft);
+            transition: border-color .16s ease, box-shadow .16s ease;
+            border-radius: 4px;
+        }
+
+        .search-field:focus-within {
+            border-color: var(--teal-600);
+            box-shadow: var(--shadow-focus);
+        }
+
+        .search-field .icon {
+            flex: none;
+            width: clamp(15px, 2.2vw, 18px);
+            height: clamp(15px, 2.2vw, 18px);
+            stroke: var(--teal-700);
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .search-field input {
+            flex: 1;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: clamp(14px, 2vw, 16px);
+            color: var(--off);
+            padding: clamp(11px, 2vw, 15px) 0;
+            min-width: 0;
+        }
+
+        .search-field input::placeholder {
+            color: var(--off);
+        }
+
+        .clear-btn {
+            flex: none;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-size: clamp(15px, 2.2vw, 18px);
+            line-height: 1;
+            cursor: pointer;
+            padding: clamp(3px, 0.8vw, 4px) clamp(1px, 0.4vw, 2px);
+            display: none;
+        }
+
+        .clear-btn:hover {
+            color: var(--teal-700);
+        }
+
+        .clear-btn.visible {
+            display: block;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: clamp(10px, 2vw, 14px);
+            margin-top: clamp(18px, 4vw, 30px);
+            flex-wrap: wrap;
+        }
+
+        .hint {
+            margin-top: clamp(16px, 3.5vw, 26px);
+            font-size: clamp(12px, 1.5vw, 13px);
+            color: var(--muted);
+            min-height: clamp(14px, 2.2vw, 18px);
+            letter-spacing: 0.01em;
+        }
+
+        footer {
+            background: var(--teal-50);
+            border-top: 1px solid var(--line);
+            padding: clamp(11px, 2.2vw, 16px) clamp(16px, 4vw, 26px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: clamp(10px, 2vw, 16px);
+            flex-wrap: wrap;
+            font-size: clamp(12px, 1.5vw, 13px);
+            color: var(--muted);
+        }
+
+        .avatar-lg {
+            flex: none;
+            width: clamp(56px, 9vw, 76px);
+            height: clamp(56px, 9vw, 76px);
+            border-radius: 50%;
+            background: var(--teal-100);
+            border: 2px solid var(--teal-600);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(18px, 3.2vw, 26px);
+            font-weight: 700;
+            color: var(--teal-800);
+            letter-spacing: 0.02em;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: clamp(14px, 3vw, 22px);
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--muted);
+        }
+
+        .footer-links a:hover {
+            color: var(--teal-700);
+        }
+
+        @media (max-width: 560px) {
+            .topbar {
+                padding: clamp(10px, 3.5vw, 14px) clamp(12px, 4.5vw, 18px);
+            }
+
+            .topnav {
+                gap: clamp(10px, 3vw, 14px);
+                font-size: clamp(12px, 2.4vw, 13px);
+            }
+
+            footer {
+                justify-content: center;
+                text-align: center;
+            }
+
+            .footer-links {
+                justify-content: center;
+            }
+
+            main {
+                padding-bottom: clamp(28px, 8vh, 50px);
+            }
+        }
+    .md img { max-width: 100%; height: auto; }
+.md table { display: block; overflow-x: auto; border-collapse: collapse; }
+.md th, .md td { border: 1px solid #cdeae6; padding: 6px 10px; }
+.md pre { overflow-x: auto; padding: 12px; background: #f0fdfa; }
+.md blockquote { border-left: 3px solid #0d9488; margin-left: 0; padding-left: 14px; }
+.md a { color: #0f766e; text-decoration: underline; }
+i[class*="fa-"] { margin-right: 4px; }
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body>
+    <header class="topbar">
+        <nav class="topnav" aria-label="Primary">
+            <%if(user){%>
+                <form action="/auth/logout" method="POST" class="logout-form">
+                    <button type="submit" class="btn-outline btn-outline--sm"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Logout</button>
+                </form>
+                <%}else{%>
+<a class="btn-outline btn-outline--sm" href="/signup"><i class="fa-solid fa-user-plus" aria-hidden="true"></i> Sign up</a><a class="btn-outline btn-outline--sm" href="/login"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Log in</a>
+<%}%>
+        </nav>
+        <nav class="topnav" aria-label="Secondary">
+            <a href="/dashboard">
+                <span class="avatar-lg">
+                    <%=user.charAt(0)%>
+                </span>
+            </a>
+    </header>
+
+    <main>
+        <h1 class="logo">
+            <span class="plain">Research</span><span class="accent">Lab</span>
+        </h1>
+        <p class="tagline">Open research, openly shared</p>
+
+        <form class="search-form" id="searchForm" action="/results" role="search" autocomplete="off">
+            <div class="search-field">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+                </svg>
+
+                <input type="text" id="q" name="q" placeholder="Search papers, datasets, researchers…"
+                    aria-label="Search ResearchLab" />
+
+                <button type="button" class="clear-btn" id="clearBtn" aria-label="Clear search" title="Clear"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn-outline"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Search</button>
+                <button type="button" class="btn-outline" id="luckyBtn">
+                    <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> I'm Feeling Curious
+                </button>
+            </div>
+
+            <p class="hint" id="hint" role="status" aria-live="polite"></p>
+        </form>
+    </main>
+
+    <footer>
+        <span>© 2025 ResearchLab — Knowledge in the open</span>
+        <nav class="footer-links" aria-label="Footer">
+            <a href="/privacy"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Privacy</a>
+            <a href="/terms"><i class="fa-solid fa-file-contract" aria-hidden="true"></i> Terms</a>
+            <a href="#"><i class="fa-solid fa-database" aria-hidden="true"></i> Open Data</a>
+            <a href="#"><i class="fa-solid fa-envelope" aria-hidden="true"></i> Contact</a>
+        </nav>
+    </footer>
+<script>
+const q = document.getElementById('q');
+document.getElementById('clearBtn').onclick = () => { q.value = ''; q.focus(); };
+document.getElementById('luckyBtn').onclick = () => location.href = '/results';
+</script>
+</body>
+
+</html>

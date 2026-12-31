@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>404 - Not Found — ResearchLab</title>
+  <style>
+    :root {
+      --teal-700: #0f766e; --teal-600: #0d9488; --teal-500: #14b8a6; --teal-50: #f0fdfa;
+      --ink: #0b2b29; --line: #cdeae6; --off: #5c667a;
+    }
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: "ResearchLab", Arial, sans-serif;
+      color: var(--ink);
+      background: #fff;
+    }
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      padding: 2rem 1.25rem;
+      text-align: center;
+    }
+    .code { font-size: 6rem; line-height: 1; color: var(--teal-600); }
+    h1 { font-size: 1.5rem; }
+    p { color: var(--off); line-height: 1.6; }
+    a {
+      margin-top: 0.5rem;
+      padding: 0.625rem 1.5rem;
+      border: 1.6px solid var(--teal-600);
+      border-radius: 0.25rem;
+      color: var(--teal-700);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    a:hover { background: var(--teal-600); color: #fff; }
+    a:focus-visible { outline: 2px solid var(--teal-500); outline-offset: 2px; }
+    footer {
+      padding: 1rem;
+      border-top: 1px solid var(--line);
+      background: var(--teal-50);
+      color: var(--off);
+      font-size: 0.8125rem;
+      text-align: center;
+    }
+  .md img { max-width: 100%; height: auto; }
+.md table { display: block; overflow-x: auto; border-collapse: collapse; }
+.md th, .md td { border: 1px solid #cdeae6; padding: 6px 10px; }
+.md pre { overflow-x: auto; padding: 12px; background: #f0fdfa; }
+.md blockquote { border-left: 3px solid #0d9488; margin-left: 0; padding-left: 14px; }
+.md a { color: #0f766e; text-decoration: underline; }
+i[class*="fa-"] { margin-right: 4px; }
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+  <main>
+    <div class="code" aria-hidden="true">404</div>
+    <h1>404 - Page Not Found</h1>
+    <p>The page may have moved, or the address may be mistyped.</p>
+    <a href="/">Go home</a>
+  </main>
+  <footer>© 2026 ResearchLab — Knowledge in the open</footer>
+</body>
+</html>
