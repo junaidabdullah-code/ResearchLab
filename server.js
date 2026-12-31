@@ -129,13 +129,58 @@ app.get('/privacy', (req, res) => {
 
 
 // ─── Markdown ───
-const render = md => sanitize(marked.parse(md, { gfm: true, breaks: true }), {
+const clean = md => sanitize(marked.parse(md, { gfm: true, breaks: true }), {
     allowedTags: sanitize.defaults.allowedTags.concat(['img', 'del', 'input', 'details', 'summary']),
     allowedAttributes: { ...sanitize.defaults.allowedAttributes, img: ['src', 'alt', 'title', 'width', 'height'],
         input: ['type', 'checked', 'disabled'], code: ['class'], th: ['align'], td: ['align'] },
     allowedSchemes: ['http', 'https', 'mailto'],
     exclusiveFilter: f => f.tag === 'input' && f.attribs.type !== 'checkbox',
 });
+
+// Adds heading anchors, scrollable tables, lazy images, safe external links and the article stylesheet
+function render(md) {
+    const used = {};
+    const html = clean(md)
+        .replace(/<h([1-4])>([\s\S]*?)<\/h\1>/g, (m, level, inner) => {
+            const slug = inner.replace(/<[^>]+>|&[#\w]+;/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'section';
+            used[slug] = (used[slug] || 0) + 1;
+            return `<h${level} id="${slug}${used[slug] > 1 ? '-' + used[slug] : ''}">${inner}</h${level}>`;
+        })
+        .replace(/<table>/g, '<div class="table-wrap"><table>').replace(/<\/table>/g, '</table></div>')
+        .replace(/<img /g, '<img loading="lazy" ')
+        .replace(/<a href="http/g, '<a target="_blank" rel="noopener noreferrer" href="http');
+    return `<link rel="stylesheet" href="/article.css">${html}`;
+}
+
+const ARTICLE_CSS = `
+html { scroll-behavior: smooth; }
+.md.md { font-size: 1.08rem; line-height: 1.85; color: #1f3f3c; overflow-wrap: break-word; }
+.md.md h1, .md.md h2, .md.md h3, .md.md h4 { color: #0b2b29; line-height: 1.3; margin: 2em 0 .7em; scroll-margin-top: 90px; }
+.md.md h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); padding-bottom: .4em; border-bottom: 3px solid #14b8a6; }
+.md.md h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); padding: .35em .7em; border-left: 5px solid #0d9488; background: linear-gradient(90deg, #ccfbf1, transparent); border-radius: 4px; }
+.md.md h3 { font-size: 1.25rem; color: #0f766e; }
+.md.md p { margin: 0 0 1.2em; }
+.md.md a { color: #0f766e; text-decoration: underline; text-underline-offset: 3px; }
+.md.md a:hover { background: #ccfbf1; }
+.md.md strong { color: #134e4a; }
+.md.md li { margin: .4em 0; }
+.md.md li::marker { color: #0d9488; font-weight: 700; }
+.md.md blockquote { margin: 1.8em 0; padding: 1em 1.4em; background: #f0fdfa; border: 0; border-left: 5px solid #14b8a6; border-radius: 4px; font-style: italic; }
+.md.md blockquote p:last-child { margin: 0; }
+.md.md img { display: block; max-width: 100%; height: auto; margin: 2em auto; border-radius: 4px; box-shadow: 0 8px 28px rgba(15,118,110,.18); }
+.md.md .table-wrap { overflow-x: auto; margin: 1.8em 0; border: 1px solid #cdeae6; border-radius: 4px; }
+.md.md table { display: table; width: 100%; margin: 0; border-collapse: collapse; font-size: .95rem; }
+.md.md th { background: #0f766e; color: #fff; text-align: left; }
+.md.md th, .md.md td { border: 0; border-bottom: 1px solid #cdeae6; padding: 12px 14px; }
+.md.md tbody tr:nth-child(even) { background: #f0fdfa; }
+.md.md code { background: #ccfbf1; padding: 2px 6px; border-radius: 4px; font-size: .9em; }
+.md.md pre { background: #042f2e; color: #ccfbf1; padding: 18px; border-radius: 4px; overflow-x: auto; }
+.md.md pre code { background: none; color: inherit; padding: 0; }
+.md.md hr { border: 0; height: 2px; margin: 3em auto; background: linear-gradient(90deg, transparent, #14b8a6, transparent); }
+.md.md input[type=checkbox] { accent-color: #0d9488; margin-right: 6px; }
+`;
+app.get('/article.css', (req, res) => res.type('text/css').send(ARTICLE_CSS));
+
 app.locals.plain = md => sanitize(marked.parse(md), { allowedTags: [], allowedAttributes: {} }).trim().slice(0, 180);
 
 // ─── Blog ───────────────────────────────────────────────────────────────────
